@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://macstrict.github.io/macos-app-distribution/sitemap.xml

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google tag (gtag.js) — GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RT27BTMZ5"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-4RT27BTMZ5');
+  </script>
+
+  <title>Stash — Mac のクリップボード履歴を、キーボードだけで呼び戻す</title>
+  <meta name="description" content="Stash はコピーした文字列を永続的に蓄積し、グローバルホットキーで検索・即貼り付けできる macOS 専用のメニューバーユーティリティ。シェルの ⌃R / ⌃S のように、過去のコピー履歴をキー操作だけで引き出せます。" />
+  <meta name="keywords" content="クリップボード履歴, クリップボードマネージャ, ペーストボード, Mac, macOS, メニューバー, ホットキー, キーボード操作, Spotlight 風, Maccy" />
+  <meta name="theme-color" content="#0EA5E9" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Stash — Mac のクリップボード履歴を、キーボードだけで呼び戻す" />
+  <meta property="og:description" content="コピーしたテキストを永続的に蓄積し、⌘⇧V で検索 → Enter で即貼り付け。完全キーボード操作の macOS 用クリップボードマネージャ。" />
+  <meta property="og:image" content="https://macstrict.github.io/macos-app-distribution/stash/assets/icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://macstrict.github.io/macos-app-distribution/stash/" />
+  <meta property="og:site_name" content="Mac Utility Apps" />
+  <meta property="og:locale" content="ja_JP" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stash — Mac のクリップボード履歴を、キーボードだけで呼び戻す" />
+  <meta name="twitter:description" content="コピーしたテキストを永続的に蓄積し、⌘⇧V で検索 → Enter で即貼り付け。完全キーボード操作の macOS 用クリップボードマネージャ。" />
+  <meta name="twitter:image" content="https://macstrict.github.io/macos-app-distribution/stash/assets/icon.png" />
+
+  <link rel="canonical" href="https://macstrict.github.io/macos-app-distribution/stash/" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="icon" type="image/png" href="assets/icon-240.png" />
+  <link rel="apple-touch-icon" href="assets/icon-240.png" />
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Stash",
+        "operatingSystem": "macOS 27.0+",
+        "applicationCategory": "UtilitiesApplication",
+        "description": "コピーしたテキストを永続的に蓄積し、グローバルホットキーで検索して前面アプリへ即貼り付けできる macOS 用クリップボード履歴マネージャ。",
+        "url": "https://macstrict.github.io/macos-app-distribution/stash/",
+        "downloadUrl": "https://macstrict.github.io/macos-app-distribution/downloads/Stash-1.1.0.dmg",
+        "softwareVersion": "1.1.0",
+        "image": "https://macstrict.github.io/macos-app-distribution/stash/assets/icon.png",
+        "author": { "@type": "Person", "name": "Yamato Yokota" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Mac Utility Apps", "item": "https://macstrict.github.io/macos-app-distribution/" },
+          { "@type": "ListItem", "position": 2, "name": "Stash", "item": "https://macstrict.github.io/macos-app-distribution/stash/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:       #0EA5E9;
+      --accent-dark:  #0369A1;
+      --accent-light: rgba(14,165,233,0.10);
+      --bg:           #FFFFFF;
+      --bg-alt:       #F5F7FA;
+      --text:         #1A1A1A;
+      --text-muted:   #6B7280;
+      --border:       #E5E7EB;
+      --radius:       16px;
+      --shadow:       0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent-light: rgba(14,165,233,0.18);
+        --bg:           #0F0F10;
+        --bg-alt:       #1A1A1E;
+        --text:         #F0F0F0;
+        --text-muted:   #9CA3AF;
+        --border:       #2A2A2E;
+        --shadow:       0 4px 24px rgba(0,0,0,0.40);
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+    }
+    .site-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .lang-bar { display: flex; justify-content: flex-end; gap: 8px; }
+    .lang-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: border-color .2s, color .2s;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 56px 24px 48px;
+      gap: 24px;
+    }
+    .hero-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5.5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .hero h1 span.accent { color: var(--accent); }
+    .hero .subtitle {
+      font-size: clamp(15px, 2.2vw, 19px);
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+      box-shadow: 0 2px 12px rgba(14,165,233,.35);
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .req-note { font-size: 13px; color: var(--text-muted); }
+
+    .section {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 24px 56px;
+    }
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .featured {
+      background: var(--accent-light);
+      border: 1px solid rgba(14,165,233,0.25);
+      border-radius: 24px;
+      padding: 36px 44px;
+      display: flex;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 700px) {
+      .featured { flex-direction: column; padding: 28px 22px; text-align: center; }
+    }
+    .featured-text { flex: 1; }
+    .featured-text h2 {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .featured-text p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .flow-diagram {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .flow-step {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      gap: 4px;
+    }
+    .flow-step .label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .flow-step .key {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .flow-step.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+    .flow-arrow { color: var(--accent); font-size: 20px; }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--text-muted); text-decoration: underline; }
+
+    [data-lang] { display: none; }
+    body.lang-en [data-lang="en"] { display: revert; }
+    body.lang-ja [data-lang="ja"] { display: revert; }
+
+    span[data-lang] { display: none; }
+    body.lang-en span[data-lang="en"] { display: inline; }
+    body.lang-ja span[data-lang="ja"] { display: inline; }</style>
+</head>
+<body class="lang-ja">
+
+  <header class="site-header">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a href="../" style="font-size:13px; color:var(--text-muted); text-decoration:none; border:1px solid var(--border); border-radius:6px; padding:3px 10px;"><span data-lang="ja">← アプリ一覧</span><span data-lang="en">← All apps</span></a>
+      <span class="site-name">Stash</span>
+    </div>
+    <div class="lang-bar">
+      <button class="lang-btn"        onclick="setLang('en')">English</button>
+      <button class="lang-btn active" onclick="setLang('ja')">日本語</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <picture>
+      <source srcset="assets/icon-240.webp" type="image/webp" />
+      <img class="hero-icon" src="assets/icon-240.png" alt="Stash icon" width="120" height="120" decoding="async" />
+    </picture>
+
+    <h1>
+      <span data-lang="ja">コピーしたテキストを、<br /><span class="accent">キー操作だけで呼び戻す。</span></span>
+      <span data-lang="en">Bring back anything you copied,<br /><span class="accent">with just your keyboard.</span></span>
+    </h1>
+
+    <p class="subtitle">
+      <span data-lang="ja">クリップボードに流れたテキストを永続的に蓄積し、ホットキーで検索 → Enter で前面アプリへ即貼り付け。シェルの <code>Ctrl+R</code> と同じ感覚で、過去のコピーを片手で取り出せます。</span>
+      <span data-lang="en">Keeps a persistent, searchable history of everything you copy — search with a hotkey, hit Enter, and it pastes into the app in front. Like the shell's <code>Ctrl+R</code>, pull back any past copy with one hand.</span>
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn-primary" href="../downloads/Stash-1.1.0.dmg">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16h14" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span data-lang="ja">無料でダウンロード</span>
+        <span data-lang="en">Download for Free</span>
+      </a>
+    </div>
+
+    <p class="req-note">
+      <span data-lang="ja">macOS 27 以降 &nbsp;·&nbsp; Apple Silicon 対応</span>
+      <span data-lang="en">macOS 27 or later &nbsp;·&nbsp; Apple Silicon</span>
+    </p>
+  </section>
+
+  <!-- Featured flow -->
+  <div class="section">
+    <div class="featured">
+
+      <div class="flow-diagram">
+        <div class="flow-step">
+          <span class="label" data-lang="ja">呼び出し</span>
+          <span class="label" data-lang="en">Open</span>
+          <span class="key">⌘ ⇧ V</span>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">
+          <span class="label" data-lang="ja">検索</span>
+          <span class="label" data-lang="en">Filter</span>
+          <span class="key">type…</span>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step active">
+          <span class="label" data-lang="ja">貼り付け</span>
+          <span class="label" data-lang="en">Paste</span>
+          <span class="key">↩</span>
+        </div>
+      </div>
+
+      <div class="featured-text">
+        <span class="section-eyebrow">
+          <span data-lang="ja">基本フロー</span>
+          <span data-lang="en">Core flow</span>
+        </span>
+        <h2>
+          <span data-lang="ja">3 つのキー操作だけで、<br />過去のどんなコピーも貼り付けられる。</span>
+          <span data-lang="en">Three keystrokes to paste<br />anything you've ever copied.</span>
+        </h2>
+        <p>
+          <span data-lang="ja"><code>⌘ ⇧ V</code> で検索パネルを呼び出し、文字を打って候補を絞り、<code>↩</code> で確定。Stash は直前まで使っていたアプリへフォーカスを戻さず、そのままプレーンテキストとして <code>⌘ V</code> を送り込みます。マウスもクリックも要りません。</span>
+          <span data-lang="en">Hit <code>⌘ ⇧ V</code> to summon the search panel, type to filter, press <code>↩</code> to commit. Stash never steals focus from the app underneath — it just sends a clean <code>⌘ V</code> as plain text. No mouse, no clicking.</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section style="max-width:920px; margin:0 auto; padding:8px 24px 56px;">
+    <span style="display:inline-block; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin-bottom:8px;">FAQ</span>
+    <h2 style="font-size:clamp(22px,3.5vw,28px); font-weight:700; line-height:1.25; margin-bottom:18px;">
+      <span data-lang="ja">よくある質問</span><span data-lang="en">Frequently asked questions</span>
+    </h2>
+    <details style="background:var(--bg-alt); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px;">
+      <summary style="font-weight:600; cursor:pointer; font-size:15px; line-height:1.5;"><span data-lang="ja">履歴はどこに保存され、外部に送信されますか？</span><span data-lang="en">Where is my history stored — is anything sent anywhere?</span></summary>
+      <p style="margin-top:10px; color:var(--text-muted); font-size:14px; line-height:1.65;"><span data-lang="ja">すべてお使いの Mac 内（~/Library/Application Support/Stash/）にローカル保存されます。ネットワーク通信・外部送信・テレメトリは一切ありません。</span><span data-lang="en">Everything is stored locally on your Mac (~/Library/Application Support/Stash/). No network requests, no uploads, no telemetry.</span></p>
+    </details>
+    <details style="background:var(--bg-alt); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px;">
+      <summary style="font-weight:600; cursor:pointer; font-size:15px; line-height:1.5;"><span data-lang="ja">なぜアクセシビリティ権限が必要ですか？</span><span data-lang="en">Why does it need Accessibility permission?</span></summary>
+      <p style="margin-top:10px; color:var(--text-muted); font-size:14px; line-height:1.65;"><span data-lang="ja">選択した項目を、直前まで使っていたアプリへ ⌘V で貼り付けるためだけに使います（キーイベントの送出）。入力監視などの権限は不要です。</span><span data-lang="en">Only to paste the selected entry into the app you were just using, by sending a ⌘V keystroke. It needs no Input Monitoring or other permission.</span></p>
+    </details>
+    <details style="background:var(--bg-alt); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px;">
+      <summary style="font-weight:600; cursor:pointer; font-size:15px; line-height:1.5;"><span data-lang="ja">パスワードなど機微な情報も履歴に残りますか？</span><span data-lang="en">Does it also keep sensitive text such as passwords?</span></summary>
+      <p style="margin-top:10px; color:var(--text-muted); font-size:14px; line-height:1.65;"><span data-lang="ja">コピーしたテキストは履歴に入ります（画像・ファイルは対象外）。保存はローカルのみで、残したくない項目は検索パネルで ⌘⌫ から個別削除、設定からまとめて全消去できます。</span><span data-lang="en">Any text you copy is added to the history (images and files are ignored). It stays only on your Mac — delete any entry with ⌘⌫ in the search panel, or clear everything from Settings.</span></p>
+    </details>
+    <details style="background:var(--bg-alt); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px;">
+      <summary style="font-weight:600; cursor:pointer; font-size:15px; line-height:1.5;"><span data-lang="ja">既定のホットキー ⌘⇧V が他のアプリと衝突します。変更できますか？</span><span data-lang="en">The default ⌘⇧V hotkey clashes with another app. Can I change it?</span></summary>
+      <p style="margin-top:10px; color:var(--text-muted); font-size:14px; line-height:1.65;"><span data-lang="ja">はい。設定画面でホットキーを押し直して、好きな組み合わせに変更できます。</span><span data-lang="en">Yes — open Settings and record a new key combination of your choice.</span></p>
+    </details>
+  </section>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "履歴はどこに保存され、外部に送信されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "すべてお使いの Mac 内（~/Library/Application Support/Stash/）にローカル保存されます。ネットワーク通信・外部送信・テレメトリは一切ありません。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "なぜアクセシビリティ権限が必要ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "選択した項目を、直前まで使っていたアプリへ ⌘V で貼り付けるためだけに使います（キーイベントの送出）。入力監視などの権限は不要です。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "パスワードなど機微な情報も履歴に残りますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "コピーしたテキストは履歴に入ります（画像・ファイルは対象外）。保存はローカルのみで、残したくない項目は検索パネルで ⌘⌫ から個別削除、設定からまとめて全消去できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "既定のホットキー ⌘⇧V が他のアプリと衝突します。変更できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。設定画面でホットキーを押し直して、好きな組み合わせに変更できます。"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <footer>
+    <p>
+      Stash &nbsp;·&nbsp; &copy; 2026 Yamato Yokota
+    </p>
+  </footer>
+
+  <script>
+    function setLang(lang) {
+      document.body.className = 'lang-' + lang;
+      document.querySelectorAll('.lang-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.textContent.trim() === (lang === 'en' ? 'English' : '日本語'));
+      });
+      localStorage.setItem('mad-lang', lang);
+    }
+
+    (function() {
+      var saved = localStorage.getItem('mad-lang');
+      var browserLang = navigator.language.startsWith('ja') ? 'ja' : 'en';
+      setLang(saved || browserLang);
+    })();
+  </script>
+</body>
+</html>

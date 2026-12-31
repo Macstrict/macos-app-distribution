@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google tag (gtag.js) — GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RT27BTMZ5"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-4RT27BTMZ5');
+  </script>
+
+  <title>Mac Utility Apps</title>
+  <meta name="description" content="Stash・Latch・Brew — メニューバーに常駐する軽量な macOS ユーティリティ集。クリップボード履歴、外部ディスプレイ管理、スリープ抑止。すべて無料でダウンロードできます。" />
+  <meta name="keywords" content="Mac, macOS, メニューバー, ユーティリティ, Stash, Latch, Brew, クリップボード履歴, ディスプレイ管理, スリープ抑止" />
+  <meta name="author" content="Yamato Yokota" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://macstrict.github.io/macos-app-distribution/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Mac Utility Apps" />
+  <meta property="og:description" content="メニューバーに常駐する軽量な macOS ユーティリティ。Stash（クリップボード履歴）・Latch（ディスプレイ管理）・Brew（スリープ抑止）。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://macstrict.github.io/macos-app-distribution/" />
+  <meta property="og:site_name" content="Mac Utility Apps" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Mac Utility Apps" />
+  <meta name="twitter:description" content="メニューバーに常駐する軽量な macOS ユーティリティ集 — Stash / Latch / Brew。すべて無料・署名済み。" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/favicon.svg" />
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://macstrict.github.io/macos-app-distribution/#website",
+        "url": "https://macstrict.github.io/macos-app-distribution/",
+        "name": "Mac Utility Apps",
+        "description": "メニューバーに常駐する軽量な macOS ユーティリティアプリ集。",
+        "inLanguage": "ja",
+        "publisher": { "@type": "Person", "name": "Yamato Yokota" }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Mac Utility Apps",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "url": "https://macstrict.github.io/macos-app-distribution/latch/",
+            "name": "Latch — 外部ディスプレイ管理"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "url": "https://macstrict.github.io/macos-app-distribution/brew/",
+            "name": "Brew — スリープ抑止"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "url": "https://macstrict.github.io/macos-app-distribution/stash/",
+            "name": "Stash — クリップボード履歴"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:       #4F46E5;
+      --accent-dark:  #3730A3;
+      --bg:           #FFFFFF;
+      --bg-alt:       #F5F7FA;
+      --text:         #1A1A1A;
+      --text-muted:   #6B7280;
+      --border:       #E5E7EB;
+      --radius:       16px;
+      --shadow:       0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:           #0F0F10;
+        --bg-alt:       #1A1A1E;
+        --text:         #F0F0F0;
+        --text-muted:   #9CA3AF;
+        --border:       #2A2A2E;
+        --shadow:       0 4px 24px rgba(0,0,0,0.40);
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+    }
+    .site-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .lang-bar { display: flex; justify-content: flex-end; gap: 8px; }
+    .lang-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: border-color .2s, color .2s;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 64px 24px 40px;
+      gap: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5.5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .hero .subtitle {
+      font-size: clamp(15px, 2.2vw, 19px);
+      color: var(--text-muted);
+      max-width: 620px;
+    }
+
+    .apps {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    .app {
+      --card-accent: var(--accent);
+      display: flex;
+      flex-direction: column;
+    }
+    .app-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 26px 24px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color .2s;
+    }
+    .app-card:hover {
+      border-color: var(--card-accent);
+    }
+    .app-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .app-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .app-tagline {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .app-meta {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .app-meta .pill {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .app-more {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--card-accent);
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--text-muted); text-decoration: underline; }
+
+    span[data-lang] { display: none; }
+    body.lang-en span[data-lang="en"] { display: inline; }
+    body.lang-ja span[data-lang="ja"] { display: inline; }
+  </style>
+</head>
+<body class="lang-ja">
+
+  <header class="site-header">
+    <span class="site-name">Mac Utility Apps</span>
+    <div class="lang-bar">
+      <button class="lang-btn"        onclick="setLang('en')">English</button>
+      <button class="lang-btn active" onclick="setLang('ja')">日本語</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>
+      <span data-lang="ja">いつもを、ちょっと快適に。</span>
+      <span data-lang="en">A little more comfortable, every day.</span>
+    </h1>
+    <p class="subtitle">
+      <span data-lang="ja">メニューバーに常駐する軽量な macOS ユーティリティアプリ。</span>
+      <span data-lang="en">Lightweight macOS utility apps that live in your menu bar.</span>
+    </p>
+  </section>
+
+  <main class="apps">
+
+    <!-- Latch -->
+    <div class="app" style="--card-accent:#0088FF;">
+      <a class="app-card" href="latch/">
+        <picture>
+          <source srcset="assets/latch.webp" type="image/webp" />
+          <img class="app-icon" src="assets/latch.png" alt="Latch" width="72" height="72" loading="lazy" decoding="async" />
+        </picture>
+        <span class="app-name">Latch</span>
+        <span class="app-tagline">
+          <span data-lang="ja">外部ディスプレイの配置などをワンタッチで変更。新しいディスプレイをつなぐときのストレスをゼロに。</span>
+          <span data-lang="en">Change external display arrangement and more with one tap — zero stress when you connect a new display.</span>
+        </span>
+        <div class="app-meta">
+          <span class="pill">macOS 27+</span>
+          <span class="pill">v1.2.0</span>
+        </div>
+        <span class="app-more">
+          <span data-lang="ja">詳細・ダウンロード →</span>
+          <span data-lang="en">Details &amp; download →</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Brew -->
+    <div class="app" style="--card-accent:#FF8D28;">
+      <a class="app-card" href="brew/">
+        <picture>
+          <source srcset="assets/brew.webp" type="image/webp" />
+          <img class="app-icon" src="assets/brew.png" alt="Brew" width="72" height="72" loading="lazy" decoding="async" />
+        </picture>
+        <span class="app-name">Brew</span>
+        <span class="app-tagline">
+          <span data-lang="ja">スリープを手軽にコントロール。MacBook を閉じた状態でも動かし続けられます。</span>
+          <span data-lang="en">Control sleep effortlessly — keep your Mac running even with the lid closed.</span>
+        </span>
+        <div class="app-meta">
+          <span class="pill">macOS 27+</span>
+          <span class="pill">v1.1.0</span>
+        </div>
+        <span class="app-more">
+          <span data-lang="ja">詳細・ダウンロード →</span>
+          <span data-lang="en">Details &amp; download →</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Stash -->
+    <div class="app" style="--card-accent:#0EA5E9;">
+      <a class="app-card" href="stash/">
+        <picture>
+          <source srcset="assets/stash.webp" type="image/webp" />
+          <img class="app-icon" src="assets/stash.png" alt="Stash" width="72" height="72" loading="lazy" decoding="async" />
+        </picture>
+        <span class="app-name">Stash</span>
+        <span class="app-tagline">
+          <span data-lang="ja">過去すべてのクリップボードの内容を検索して再利用できます。そう、シェルの Ctrl+R のやつです。</span>
+          <span data-lang="en">Search and reuse everything you've ever copied to the clipboard. Yep, like the shell's Ctrl+R.</span>
+        </span>
+        <div class="app-meta">
+          <span class="pill">macOS 27+</span>
+          <span class="pill">v1.1.0</span>
+        </div>
+        <span class="app-more">
+          <span data-lang="ja">詳細・ダウンロード →</span>
+          <span data-lang="en">Details &amp; download →</span>
+        </span>
+      </a>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>
+      <span data-lang="ja">Mac Utility Apps &nbsp;·&nbsp; &copy; 2026 Yamato Yokota</span>
+      <span data-lang="en">Mac Utility Apps &nbsp;·&nbsp; &copy; 2026 Yamato Yokota</span>
+    </p>
+  </footer>
+
+  <script>
+    function setLang(lang) {
+      document.body.className = 'lang-' + lang;
+      document.querySelectorAll('.lang-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.textContent.trim() === (lang === 'en' ? 'English' : '日本語'));
+      });
+      localStorage.setItem('mad-lang', lang);
+    }
+
+    (function() {
+      var saved = localStorage.getItem('mad-lang');
+      var browserLang = navigator.language.startsWith('ja') ? 'ja' : 'en';
+      setLang(saved || browserLang);
+    })();
+  </script>
+</body>
+</html>
